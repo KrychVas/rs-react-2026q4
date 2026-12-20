@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import styles from './App.module.css';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SavedLocations } from './components/SavedLocations';
 import { SearchBar } from './components/SearchBar';
@@ -20,6 +21,35 @@ function isResultSaved(result: SearchResult, locations: SavedLocation[]): boolea
   return locations.some((loc) => loc.id === targetId);
 }
 
+interface AppHeaderProps {
+  city: string;
+  units: Units;
+  onCityChange: (value: string) => void;
+  onUnitsChange: (value: Units) => void;
+  onSubmit: () => void;
+  onSimulateCrash: () => void;
+}
+
+function AppHeader(props: AppHeaderProps) {
+  return (
+    <header className={styles.header}>
+      <div className={styles.titleRow}>
+        <h1 className={styles.title}>Weather Dashboard</h1>
+        <button type="button" className={styles.crashButton} onClick={props.onSimulateCrash}>
+          Simulate crash
+        </button>
+      </div>
+      <SearchBar
+        city={props.city}
+        units={props.units}
+        onCityChange={props.onCityChange}
+        onUnitsChange={props.onUnitsChange}
+        onSubmit={props.onSubmit}
+      />
+    </header>
+  );
+}
+
 export function App() {
   const [city, setCity] = useState('');
   const [units, setUnits] = useState<Units>('metric');
@@ -38,35 +68,32 @@ export function App() {
   const resultUnits = request?.units ?? units;
 
   return (
-    <main>
-      <header>
-        <h1>Weather Dashboard</h1>
-        <SearchBar
-          city={city}
-          units={units}
-          onCityChange={setCity}
-          onUnitsChange={setUnits}
-          onSubmit={handleSubmit}
-        />
-        <button type="button" onClick={() => setSimulateCrash(true)}>
-          Simulate crash
-        </button>
-      </header>
-      <ErrorBoundary onReset={() => setSimulateCrash(false)}>
-        <RenderBomb shouldThrow={simulateCrash} />
-        <WeatherZone
-          result={searchResult}
-          units={resultUnits}
-          isSaved={isResultSaved(searchResult, locations)}
-          onSave={(weather: CurrentWeather) => addLocation(weather, resultUnits)}
-        />
-        <SavedLocations
-          locations={locations}
-          onRefetch={(id) => dispatch({ type: 'setLoading', id })}
-          onRemove={removeLocation}
-          onUnitsChange={setLocationUnits}
-        />
-      </ErrorBoundary>
+    <main className={styles.page}>
+      <AppHeader
+        city={city}
+        units={units}
+        onCityChange={setCity}
+        onUnitsChange={setUnits}
+        onSubmit={handleSubmit}
+        onSimulateCrash={() => setSimulateCrash(true)}
+      />
+      <div className={styles.content}>
+        <ErrorBoundary onReset={() => setSimulateCrash(false)}>
+          <RenderBomb shouldThrow={simulateCrash} />
+          <WeatherZone
+            result={searchResult}
+            units={resultUnits}
+            isSaved={isResultSaved(searchResult, locations)}
+            onSave={(weather: CurrentWeather) => addLocation(weather, resultUnits)}
+          />
+          <SavedLocations
+            locations={locations}
+            onRefetch={(id) => dispatch({ type: 'setLoading', id })}
+            onRemove={removeLocation}
+            onUnitsChange={setLocationUnits}
+          />
+        </ErrorBoundary>
+      </div>
     </main>
   );
 }
