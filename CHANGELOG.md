@@ -17,3 +17,11 @@
 - **TODO:** Decide on `useEffect` fetch/cleanup approach and implement Step 3 (`SearchBar`, `WeatherCard`, `WeatherZone`).
 
 > **2026-12-18 — Note:** `CHANGELOG.md` was edited directly by the student (not through the AI-maintained record).
+
+## 2026-12-18 — `useEffect` cleanup & Step 3 UI decomposition (`SearchBar`, `WeatherCard`, `WeatherZone`)
+
+- **Did:** Implemented `SearchBar`, `WeatherCard`, and `WeatherZone` (with CSS Modules) and unit tests (`SearchBar.test.tsx`, `WeatherCard.test.tsx`, `WeatherZone.test.tsx`). Used semantic `<output>` (implicit `role="status"`) for loading to satisfy `jsx-a11y/prefer-tag-over-role`, `role="alert"` for errors, and empty-input guards in both `disabled` and `handleSubmit`. Verified `pnpm check` passes (8 test files, 21/21 tests).
+- **Options considered:** `useEffect` cleanup via `AbortController` alone, boolean `ignore` flag alone, or `AbortController` + `signal.aborted` guard (criteria: cancelling real in-flight network requests, preventing race conditions and post-unmount state updates, `React.StrictMode` safety; reading: `docs/hooks.md` → _Basic Hooks_ (`useEffect`)).
+- **Decision & justification:** Chose `AbortController` + `signal.aborted` check because `controller.abort()` cancels the actual browser network request (including in `React.StrictMode` and on rapid re-queries) while checking `controller.signal.aborted` before `setState` reliably prevents race conditions and updates after unmount. Split UI into `SearchBar` (controlled form + units), `WeatherCard` (pure display), and `WeatherZone` (4-state view + Save/Saved action; fetch hook planned for Step 4).
+- **Concepts explained:** `useEffect` cleanup patterns, race conditions, `React.StrictMode` double-invocation, and separating presentational components from fetch logic.
+- **TODO:** Decide on custom-hook boundaries (`useLocalStorage`, `useWeather`) and saved-locations state management (`useState` vs `useReducer`) before Step 4.
