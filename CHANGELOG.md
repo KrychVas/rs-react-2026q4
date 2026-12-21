@@ -26,3 +26,14 @@
   - In `fetchCharacterById`, HTTP 404 throws a `Response` with status `404` so React Router's `errorElement` handles missing characters cleanly.
 - **Concepts explained:** Rick & Morty API 404 behavior on empty search queries vs missing entity IDs; passing `AbortSignal` to `fetch`.
 - **TODO:** Design route tree and data-loading flow (Step 3), build layout + pages in small slices, then revisit unit and E2E testing decisions.
+
+## 2026-12-21 — Step 3a: Route tree, Layout, About, and 404 shell
+
+- **Did:** Created `src/components/Layout.tsx`, `src/pages/AboutPage.tsx`, `src/pages/NotFoundPage.tsx`, initial `src/pages/CatalogPage.tsx` and `src/pages/CharacterDetailPage.tsx` shells, `src/router.tsx` (`routes` + `createBrowserRouter`), `src/index.css`, and wired `<RouterProvider>` in `src/App.tsx`.
+- **Options considered:** Nesting `CatalogPage` with an `index` child + `character/:id` child inside a pathless route vs a separate route path; preserving query params on close via `useLocation().search`; normalizing missing/invalid `?page` with `replace: true`.
+- **Decision & justification:**
+  - Chose a root `/` `Layout` with `NavLink` + `<Outlet />`, a nested `CatalogPage` hosting `character/:id` in its `<Outlet />`, sibling `about`, and `*` for 404.
+  - Chose `replace` redirect to `?page=1` when `page` is missing/invalid so browser history stays clean for Back/Forward.
+  - Chose closing details via `Link` to `/${location.search}` so active `page` and `search` query params are preserved.
+- **Concepts explained:** Why a route with children (`CatalogPage` + `character/:id`) uses a pathless parent route with `{ index: true, element: null }` instead of `index: true` on `CatalogPage` itself; exporting `routes: RouteObject[]` for future `createMemoryRouter` tests.
+- **TODO:** Implement Step 3b (CatalogPage loader, `?page=1` normalization, search, list, pagination) and Step 3c (CharacterDetailPage loader, loading indicator, errorElement).
