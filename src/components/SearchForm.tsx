@@ -16,28 +16,31 @@ export function SearchForm({ initialSearch, onSearch, onClear }: SearchFormProps
   };
 
   return (
-    <search>
-      <form key={initialSearch} className="search-form" onSubmit={handleSubmit}>
-        <label htmlFor="character-search" className="sr-only">
-          Search characters
-        </label>
-        <input
-          id="character-search"
-          name="search"
-          type="search"
-          defaultValue={initialSearch}
-          placeholder="Search characters by name..."
-          className="search-input"
-        />
-        <button type="submit" className="button-primary">
-          Search
+    <form
+      key={initialSearch}
+      className="search-form"
+      aria-label="Search characters"
+      onSubmit={handleSubmit}
+    >
+      <label htmlFor="character-search" className="sr-only">
+        Search characters
+      </label>
+      <input
+        id="character-search"
+        name="search"
+        type="search"
+        defaultValue={initialSearch}
+        placeholder="Search characters by name..."
+        className="search-input"
+      />
+      <button type="submit" className="button-primary">
+        Search
+      </button>
+      {initialSearch && (
+        <button type="button" className="button-secondary" onClick={onClear}>
+          Clear
         </button>
-        {initialSearch && (
-          <button type="button" className="button-secondary" onClick={onClear}>
-            Clear
-          </button>
-        )}
-      </form>
-    </search>
+      )}
+    </form>
   );
 }

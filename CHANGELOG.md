@@ -49,3 +49,15 @@
   - **Default `?page=1`:** Chose `redirect(...)` in `catalogLoader` — prevents an extra render flicker, guarantees a valid `?page=1` in the URL before loading data, and avoids polluting browser history.
 - **Concepts explained:** Handling detail loading state in the parent `CatalogPage` via `useNavigation()` (so the loading indicator is visible even before `CharacterDetailPage` mounts on first selection), and isolating detail 404 errors to the detail pane via a child `errorElement`.
 - **TODO:** Run full MVP verification (`lint`, `format`, `build`, `test`, `e2e`, `verify:harness`), deploy to Netlify and open PR to `routing`, then decide and implement full unit (Vitest/RTL >= 80% coverage) and E2E (Playwright) test suites.
+
+## 2026-12-21 — Step 4: Testing strategy decisions & Unit/RTL test suite
+
+- **Did:** Replaced `<search>` with `<form aria-label="Search characters">` in `src/components/SearchForm.tsx` and added Vitest + RTL unit and integration tests (`src/api/characters.test.ts`, `src/components/SearchForm.test.tsx`, `src/components/Pagination.test.tsx`, expanded `src/App.test.tsx`).
+- **Options considered:**
+  - Network mocking for unit/RTL tests: `vi.spyOn(globalThis, 'fetch')` vs `vi.mock('../api/characters')` vs MSW (criteria: fidelity to real `fetchCharacters` & loaders, extra dependencies, maintenance cost; reading: `docs/README.md` → Vitest / RTL).
+  - Playwright E2E spec structure: inline role-based locators in `e2e/*.spec.ts` vs Page Object helper class (criteria: spec count, locator reuse, readability, maintenance; reading: `docs/README.md` → Playwright).
+- **Decision & justification:**
+  - **Unit/RTL network mocking:** Chose `vi.spyOn(globalThis, 'fetch')` — verifies real `fetchCharacters` behavior (parsing, 404 on empty search, `AbortSignal`) and route loaders without adding dependencies like MSW or mocking away the HTTP contract.
+  - **Playwright E2E structure:** Chose inline role-based locators in `e2e/*.spec.ts` — keeps 4 focused user-journey specs readable and easy to maintain without premature Page Object abstraction.
+- **Concepts explained:** `jsx-a11y/prefer-tag-over-role` lint rule (`<form aria-label>` vs `<form role="search">`), testing data routers via `createMemoryRouter(routes, { initialEntries })`.
+- **TODO:** Implement Step 5 (Playwright E2E user-journey specs in `e2e/`, SVG favicon in `public/favicon.svg` + `index.html`, responsive CSS polish) and run full verification suite.
