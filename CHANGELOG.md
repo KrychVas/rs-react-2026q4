@@ -37,3 +37,15 @@
   - Chose closing details via `Link` to `/${location.search}` so active `page` and `search` query params are preserved.
 - **Concepts explained:** Why a route with children (`CatalogPage` + `character/:id`) uses a pathless parent route with `{ index: true, element: null }` instead of `index: true` on `CatalogPage` itself; exporting `routes: RouteObject[]` for future `createMemoryRouter` tests.
 - **TODO:** Implement Step 3b (CatalogPage loader, `?page=1` normalization, search, list, pagination) and Step 3c (CharacterDetailPage loader, loading indicator, errorElement).
+
+## 2026-12-21 — Step 3b & 3c: CatalogPage, CharacterDetailPage, loaders, and RouteError
+
+- **Did:** Implemented `catalogLoader` and full `CatalogPage` (submit-based search, character grid, URL-synced pagination, detail loading state), `characterDetailLoader` and full `CharacterDetailPage` (fields + `Close` link preserving `location.search`), `src/components/RouteError.tsx`, wired loaders and `errorElement` in `src/router.tsx`, styled master-detail layout in `src/index.css`, and updated `src/App.test.tsx` to use `createMemoryRouter` with mocked `fetch`.
+- **Options considered:**
+  - Search trigger: form submit (Enter / Search button) vs live onChange with debounce.
+  - Default `?page=1` normalization: `redirect(...)` inside `catalogLoader` vs `useEffect` + `setSearchParams(..., { replace: true })`.
+- **Decision & justification:**
+  - **Search:** Chose form submit (Enter / Search button) — avoids spamming the API on every keystroke, makes Playwright E2E tests more deterministic, and cleanly resets `page` to `1` on new searches.
+  - **Default `?page=1`:** Chose `redirect(...)` in `catalogLoader` — prevents an extra render flicker, guarantees a valid `?page=1` in the URL before loading data, and avoids polluting browser history.
+- **Concepts explained:** Handling detail loading state in the parent `CatalogPage` via `useNavigation()` (so the loading indicator is visible even before `CharacterDetailPage` mounts on first selection), and isolating detail 404 errors to the detail pane via a child `errorElement`.
+- **TODO:** Run full MVP verification (`lint`, `format`, `build`, `test`, `e2e`, `verify:harness`), deploy to Netlify and open PR to `routing`, then decide and implement full unit (Vitest/RTL >= 80% coverage) and E2E (Playwright) test suites.
