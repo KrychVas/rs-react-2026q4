@@ -74,6 +74,22 @@ body {
   max-width: 720px;
 }
 
+.page-section a:not(.button-link) {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.page-section a:not(.button-link):hover {
+  color: #1d4ed8;
+}
+
+.page-section a:not(.button-link):focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 .catalog-layout {
   display: flex;
   gap: 1.5rem;
