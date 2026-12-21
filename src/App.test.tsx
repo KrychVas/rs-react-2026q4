@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -140,8 +140,9 @@ describe('Detail view, errors, About, and 404', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Character not found');
     expect(screen.getByRole('link', { name: /close/iu })).toHaveAttribute('href', '/?page=1');
 
+    cleanup();
     renderAt('/character/abc?page=1');
-    expect(await screen.findAllByRole('alert')).toHaveLength(2);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Character not found');
   });
 
   it('renders root RouteError when catalog fetch fails with 500', async () => {

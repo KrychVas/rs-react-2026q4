@@ -113,12 +113,30 @@ body {
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   overflow: hidden;
-  transition: border-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.character-card:hover {
+  border-color: #93c5fd;
+  transform: translateY(-1px);
 }
 
 .character-card.selected {
   border-color: #2563eb;
+  background-color: #eff6ff;
   box-shadow: 0 0 0 2px rgb(37 99 235 / 0.2);
+}
+
+.character-card-link:focus-visible,
+.button-primary:focus-visible,
+.button-secondary:focus-visible,
+.button-link:focus-visible,
+.nav-link:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .character-card-link {
@@ -167,10 +185,13 @@ body {
 .detail-pane {
   width: 340px;
   flex-shrink: 0;
+  position: sticky;
+  top: 1.5rem;
   padding: 1rem;
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.06);
 }
 
 .detail-header {

@@ -61,3 +61,11 @@
   - **Playwright E2E structure:** Chose inline role-based locators in `e2e/*.spec.ts` — keeps 4 focused user-journey specs readable and easy to maintain without premature Page Object abstraction.
 - **Concepts explained:** `jsx-a11y/prefer-tag-over-role` lint rule (`<form aria-label>` vs `<form role="search">`), testing data routers via `createMemoryRouter(routes, { initialEntries })`.
 - **TODO:** Implement Step 5 (Playwright E2E user-journey specs in `e2e/`, SVG favicon in `public/favicon.svg` + `index.html`, responsive CSS polish) and run full verification suite.
+
+## 2026-12-21 — Step 5: Playwright E2E journeys, portal SVG favicon, and UI polish
+
+- **Did:** Fixed `cleanup()` isolation in `src/App.test.tsx`, expanded `e2e/example.spec.ts` with 4 user-journey specs (pagination + Back, search + empty state, master-detail open/close preserving query params, 404 fallback) using inline role-based locators and deterministic route stubs, added portal SVG favicon (`public/favicon.svg` + `index.html`), and polished hover/focus/sticky styles in `src/index.css`.
+- **Options considered:** Inline role-based locators vs Page Object helpers (decided in Step 4); deterministic `page.route` stubs vs live external API calls in headless E2E.
+- **Decision & justification:** Implemented the 4 inline-locator Playwright specs as decided in Step 4, with `page.route` fixtures so E2E tests stay fast, deterministic, and independent of external API rate limits, plus added a Rick & Morty portal SVG favicon and polished interactive states.
+- **Concepts explained:** Why `cleanup()` is needed when rendering twice inside a single RTL test (`findAllByRole` resolves immediately on already-mounted elements); using `page.route` in Playwright to keep E2E specs deterministic against the built app.
+- **TODO:** Commit and push Step 5 to `routing_KrychVas`, verify green CI checks on PR #2 and live Netlify deploy.
