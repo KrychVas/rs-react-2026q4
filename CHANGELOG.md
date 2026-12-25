@@ -41,3 +41,21 @@
   - Header counter subscribes via a targeted selector (`selectCartTotalCount`) to support partial updates.
 - **Concepts explained:** Zustand `create<T>()(persist(...))` curried TypeScript pattern, `persist` + `partialize`, immutable updates with `set` (and when `get` is needed), and how primitive-returning derived selectors prevent unnecessary re-renders.
 - **TODO:** Implement `useProductsStore` + FakeStore API client (`src/api/products.ts`); decide `ThemeContext` vs store rationale (`Feature 6`); build UI routes/components; decide unit & E2E testing strategy.
+
+## 2026-12-25 — FakeStore API client and `useProductsStore`
+
+- **Did:** Created `src/api/products.ts` (`fetchProductsFromApi` with HTTP status check and `isProduct` type guard) and `src/store/productsStore.ts` (`useProductsStore` with `items`, `status`, `error`, `fetchProducts(force?)`, and selectors).
+- **Options considered:** How `fetchProducts` handles duplicate in-flight calls and returning to the catalog when data is already loaded.
+- **Decision & justification:** Exit early via `get()` when `status === 'loading'` (avoids duplicate requests) or when `!force && status === 'success' && items.length > 0` (avoids redundant refetches on navigation while allowing manual retry/refresh with `force = true`).
+- **Concepts explained:** Separating API fetching from store state, `unknown` + type guard (`isProduct`) instead of `any`, `get()` for reading current state in async actions, and `try/catch` error normalization.
+- **TODO:** Decide `ThemeContext` design and write Context-vs-store rationale (`Feature 6`); implement `ThemeContext`; build routes and UI components; decide unit & E2E testing strategy.
+
+## 2026-12-25 — `ThemeContext` and Context-vs-store rationale (Feature 5 & Feature 6)
+
+- **Did:** Created `src/context/ThemeContext.tsx` (`ThemeProvider`, `useTheme`, `THEME_STORAGE_KEY`) with `'light'` default, safe `localStorage` persistence, and `data-theme` synchronization on `<html>` inside `useEffect`.
+- **Options considered:** Placing theme vs cart in React Context vs Zustand store (criteria: update frequency, breadth of consumers, lack of selective subscriptions in Context; reading: `docs/context-api.md` → _Understanding Context API_); initial theme fallback and DOM attribute approach.
+- **Decision & justification:**
+  - **Context vs store rationale:** Theme changes rarely (light/dark toggle) and is needed across many components top-down, so React Context fits without extra overhead. Cart updates frequently (quantities, totals, add/remove) and persists to `localStorage`; since Context has no selective subscriptions and re-renders every consumer on value change, cart belongs in a Zustand store with selectors.
+  - **Theme details:** Default `'light'`, persist choice in `localStorage` with safe fallback to `'light'` when missing/invalid, and update `data-theme` on `document.documentElement` inside `useEffect`.
+- **Concepts explained:** Lazy `useState` initializer (`readInitialTheme`), React 19 `<ThemeContext value={value}>`, `useCallback`/`useMemo` for stable context value, and strict `useTheme()` guard hook.
+- **TODO:** Build routes and UI components (`Layout` with header, theme toggle & sticky cart summary/flyout, catalog, product details, cart view); decide unit & E2E testing strategy; write tests and verify coverage.
