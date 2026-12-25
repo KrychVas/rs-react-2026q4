@@ -59,3 +59,11 @@
   - **Theme details:** Default `'light'`, persist choice in `localStorage` with safe fallback to `'light'` when missing/invalid, and update `data-theme` on `document.documentElement` inside `useEffect`.
 - **Concepts explained:** Lazy `useState` initializer (`readInitialTheme`), React 19 `<ThemeContext value={value}>`, `useCallback`/`useMemo` for stable context value, and strict `useTheme()` guard hook.
 - **TODO:** Build routes and UI components (`Layout` with header, theme toggle & sticky cart summary/flyout, catalog, product details, cart view); decide unit & E2E testing strategy; write tests and verify coverage.
+
+## 2026-12-25 — Layout, theme styles, sticky `CartSummary`, and React Router shell (Step 4a)
+
+- **Did:** Added light/dark CSS custom properties in `src/index.css`, implemented `ThemeToggle`, `CartSummary`, and `Layout`, and wired React Router routes (`/`, `/product/:id`, `/cart`) in `src/App.tsx` (with `AppRoutes` exported for router-controlled testing) and `src/main.tsx`.
+- **Options considered:** Wrapping `BrowserRouter` in `App` while exporting `AppRoutes` separately so components can be tested with `MemoryRouter` while `<App />` works standalone.
+- **Decision & justification:** Followed the approved route/component plan — sticky `CartSummary` and header counter live in `Layout` so cart count and totals persist visibly across all routes.
+- **Concepts explained:** Lazy `useState` initialization, CSS variables keyed on `:root[data-theme='dark']`, React Router `Outlet` layout routes, and separating `AppRoutes` from `BrowserRouter` for testability.
+- **TODO:** Build Step 4b (catalog `ProductList` / `ProductCard` and `/product/:id` details page), Step 4c (`/cart` page), then decide unit & E2E testing strategy.
