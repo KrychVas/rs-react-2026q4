@@ -67,3 +67,11 @@
 - **Decision & justification:** Followed the approved route/component plan — sticky `CartSummary` and header counter live in `Layout` so cart count and totals persist visibly across all routes.
 - **Concepts explained:** Lazy `useState` initialization, CSS variables keyed on `:root[data-theme='dark']`, React Router `Outlet` layout routes, and separating `AppRoutes` from `BrowserRouter` for testability.
 - **TODO:** Build Step 4b (catalog `ProductList` / `ProductCard` and `/product/:id` details page), Step 4c (`/cart` page), then decide unit & E2E testing strategy.
+
+## 2026-12-25 — Catalog and product details pages (Step 4b)
+
+- **Did:** Implemented `ProductCard`, `ProductList`, `CatalogPage`, and `ProductDetailsPage` (`/product/:id`), wired them into `src/App.tsx`, and added responsive styles in `src/index.css`.
+- **Options considered:** Handling direct navigation or reload on `/product/:id` when `useProductsStore.items` is still empty.
+- **Decision & justification:** Trigger `fetchProducts()` in `useEffect` when the product isn't loaded yet, render a loading state while fetching, show a retry button on error, and render a "Product not found" fallback with a link back to `/` for missing products or invalid IDs.
+- **Concepts explained:** Selective subscriptions in `ProductCard` (`addItem` only) and `ProductDetailsPage` (`selectProductById(id)`), handling `idle`/`loading`/`error`/`success` UI states, and direct-route hydration.
+- **TODO:** Build Step 4c (`/cart` page: `CartPage` + `CartItemRow`); decide unit & E2E testing strategy; write tests and verify coverage.
