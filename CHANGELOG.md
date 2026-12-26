@@ -75,3 +75,11 @@
 - **Decision & justification:** Trigger `fetchProducts()` in `useEffect` when the product isn't loaded yet, render a loading state while fetching, show a retry button on error, and render a "Product not found" fallback with a link back to `/` for missing products or invalid IDs.
 - **Concepts explained:** Selective subscriptions in `ProductCard` (`addItem` only) and `ProductDetailsPage` (`selectProductById(id)`), handling `idle`/`loading`/`error`/`success` UI states, and direct-route hydration.
 - **TODO:** Build Step 4c (`/cart` page: `CartPage` + `CartItemRow`); decide unit & E2E testing strategy; write tests and verify coverage.
+
+## 2026-12-26 — Shopping cart page (Step 4c)
+
+- **Did:** Implemented `CartItemRow` and `CartPage` (`/cart`) with quantity increment/decrement controls, item removal, clear cart action, empty state, totals summary, and responsive styles in `src/index.css`; wired `/cart` route in `src/App.tsx`.
+- **Options considered:** Delegating `quantity <= 0` removal entirely to `useCartStore.updateQuantity` vs duplicating conditional removal checks in UI components.
+- **Decision & justification:** Keep `CartItemRow` thin by calling `updateQuantity(item.id, item.quantity - 1)` directly so the store remains the single source of truth for the `quantity <= 0` invariant.
+- **Concepts explained:** Keeping domain invariants inside store actions, accessible button labels (`aria-label`) for icon/symbol controls (`-`, `+`), and derived selectors for cart totals.
+- **TODO:** Decide unit testing strategy (Vitest + RTL) and E2E scope & structure (Playwright), write tests, and verify coverage & build.
