@@ -83,3 +83,26 @@
 - **Decision & justification:** Keep `CartItemRow` thin by calling `updateQuantity(item.id, item.quantity - 1)` directly so the store remains the single source of truth for the `quantity <= 0` invariant.
 - **Concepts explained:** Keeping domain invariants inside store actions, accessible button labels (`aria-label`) for icon/symbol controls (`-`, `+`), and derived selectors for cart totals.
 - **TODO:** Decide unit testing strategy (Vitest + RTL) and E2E scope & structure (Playwright), write tests, and verify coverage & build.
+
+## 2026-12-26 — Unit and E2E testing strategy (Step 5)
+
+- **Did:** Logged unit/integration (Vitest + RTL) and E2E (Playwright) testing strategy decisions before writing test suites.
+- **Options considered:**
+  - Unit testing: store-direct tests vs component tests, `ThemeContext` verification, API mocking via `vi.spyOn(globalThis, 'fetch')` vs `vi.mock('../api/products')` (reading: `docs/README.md` → Vitest / RTL links).
+  - E2E testing: key user journeys, test isolation (`localStorage`), Page Object / helper vs inline role-based locators, and stubbing FakeStore API via `page.route` vs hitting the real API (reading: `docs/README.md` → Playwright links).
+- **Decision & justification:**
+  - **Store + component split:** Test pure business logic and edge cases directly in `useCartStore` and `useProductsStore`, and test user-visible flows through components with `MemoryRouter`; test `ThemeContext` including `dataset.theme`, `localStorage`, and outside-provider error.
+  - **API mocking (`vi.spyOn(globalThis, 'fetch')`):** Keeps real `src/api/products.ts` (HTTP status checks + `isProduct` guard) under test instead of severing integration between the API client and store.
+  - **E2E journeys & isolation:** Cover add-to-cart, quantity `+`/`-` and removal/clear, persistence across navigation (`/ → /product/:id → /cart`) and `page.reload()`, and theme toggle + reload; rely on Playwright's fresh context per test (with clean `localStorage`).
+  - **E2E structure (inline role-based locators):** Project is small, so inline `getByRole`/`getByText` locators avoid unnecessary Page Object indirection.
+  - **E2E network (`page.route`):** Keeps E2E tests fast, deterministic, and immune to external network flakes or CI rate limits.
+- **Concepts explained:** Behavior-focused testing, testing store invariants vs component integration, and deterministic network stubbing.
+- **TODO:** Write Step 5a (unit/integration tests with Vitest + RTL and check coverage thresholds) and Step 5b (Playwright E2E specs in `e2e/` against built app).
+
+## 2026-12-26 — Unit and integration tests (Step 5a)
+
+- **Did:** Added Vitest + RTL suites in `src/store/cartStore.test.ts`, `src/store/productsStore.test.ts`, `src/context/ThemeContext.test.tsx`, and expanded `src/App.test.tsx` (15 tests total, ~95.6% statement coverage, exceeding the 80% threshold).
+- **Options considered:** Applied the logged testing strategy (`vi.spyOn(globalThis, 'fetch')` to keep `src/api/products.ts` under test, `MemoryRouter` + `AppRoutes` for route flows, and clean store/`localStorage` reset in `beforeEach`).
+- **Decision & justification:** Executed per logged Step 5 unit-testing decisions.
+- **Concepts explained:** Store reset patterns in Zustand tests, `vi.spyOn(globalThis, 'fetch')` vs module mocking, testing `ThemeContext` DOM side effects and outside-provider guards, and behavior-focused RTL assertions.
+- **TODO:** Write Step 5b (Playwright E2E specs in `e2e/` using `page.route` and inline role-based locators) and run `pnpm e2e` against the production build.
