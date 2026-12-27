@@ -106,3 +106,11 @@
 - **Decision & justification:** Executed per logged Step 5 unit-testing decisions.
 - **Concepts explained:** Store reset patterns in Zustand tests, `vi.spyOn(globalThis, 'fetch')` vs module mocking, testing `ThemeContext` DOM side effects and outside-provider guards, and behavior-focused RTL assertions.
 - **TODO:** Write Step 5b (Playwright E2E specs in `e2e/` using `page.route` and inline role-based locators) and run `pnpm e2e` against the production build.
+
+## 2026-12-26 — Playwright E2E tests (Step 5b)
+
+- **Did:** Replaced the starter smoke spec in `e2e/example.spec.ts` with 3 end-to-end user journeys covering catalog add-to-cart, persistence across navigation (`/ → /product/:id → /cart`) and `page.reload()`, quantity changes / removal at zero / clear cart, and light/dark theme persistence across reload, stubbing FakeStore API with `page.route()`.
+- **Options considered:** Applied the logged Step 5 E2E decisions (`page.route()` stubbing, inline role-based locators, fresh browser context isolation per test).
+- **Decision & justification:** Executed per logged Step 5 E2E decisions; verified headlessly against the production build (`pnpm build && pnpm preview`).
+- **Concepts explained:** Behavior vs implementation testing, deterministic network stubbing with `page.route()`, and verifying `localStorage` persistence across full page reloads.
+- **TODO:** Run full verification (`pnpm lint`, `pnpm format`, `pnpm coverage`, `pnpm e2e`, `pnpm verify:harness`), add Context-vs-store rationale to `README.md` if desired, and deploy the app for PR submission into `state-management`.
